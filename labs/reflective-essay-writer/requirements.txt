@@ -1,0 +1,5 @@
+aisuite==0.1.11
+openai
+docstring-parser
+python-dotenv
+notebook
