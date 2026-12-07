@@ -1,0 +1,7 @@
+openai>=1.99.0,<3.0.0
+python-dotenv==1.2.4
+tavily-python==0.8.5
+requests==2.34.2
+ipython==9.19.1
+ipykernel==7.4.0
+notebook==7.6.6
