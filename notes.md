@@ -12,15 +12,18 @@ Based on the Agentic AI course by DeepLearning.AI (Andrew Ng).
 7. [Design Patterns](#7-design-patterns)
 8. [Reflection](#8-reflection)
 9. [Tool Use](#9-tool-use)
-10. [Example Project: Research Agent](#10-example-project-research-agent)
-11. [Evaluation (Evals)](#11-evaluation-evals)
-12. [Error Analysis and Prioritizing Next Steps](#12-error-analysis-and-prioritizing-next-steps)
-13. [Component-Level Evals](#13-component-level-evals)
-14. [Improving Components](#14-improving-components)
-15. [Latency and Cost Optimization](#15-latency-and-cost-optimization)
-16. [Development Process Summary](#16-development-process-summary)
-17. [Environment Setup](#17-environment-setup)
-18. [Resources](#18-resources)
+10. [Planning](#10-planning)
+11. [Multi-Agent Systems](#11-multi-agent-systems)
+12. [Example Project: Research Agent](#12-example-project-research-agent)
+13. [Evaluation (Evals)](#13-evaluation-evals)
+14. [Error Analysis and Prioritizing Next Steps](#14-error-analysis-and-prioritizing-next-steps)
+15. [Component-Level Evals](#15-component-level-evals)
+16. [Improving Components](#16-improving-components)
+17. [Latency and Cost Optimization](#17-latency-and-cost-optimization)
+18. [Development Process Summary](#18-development-process-summary)
+19. [Conclusion](#19-conclusion)
+20. [Environment Setup](#20-environment-setup)
+21. [Resources](#21-resources)
 
 ---
 
@@ -120,7 +123,7 @@ flowchart TD
 | Control | More controllable | In between | Less controllable, more unpredictable |
 | Maturity | Very valuable, widely used in businesses today | - | Being worked on; active research |
 
-- The research agent in section 10 is a relatively complex, highly autonomous example.
+- The research agent in section 12 is a relatively complex, highly autonomous example.
 
 ### Example: essay about black holes
 Course diagram color notation:
@@ -204,7 +207,7 @@ flowchart TD
 ```
 - A human would read the 9 pages one at a time.
 - Slower than single-prompt generation, but can be much faster than a human doing the same task.
-- Parallelism is also a latency optimization (see [section 15](#15-latency-and-cost-optimization)).
+- Parallelism is also a latency optimization (see [section 17](#17-latency-and-cost-optimization)).
 
 ### Modularity
 | What to swap or add | Options |
@@ -213,7 +216,7 @@ flowchart TD
 | Search type | News search, e.g. latest black hole breakthroughs |
 | LLM / provider | Different model per step, keeping whichever performs best |
 
-- Which option is best is measured with component-level evals (see [section 13](#13-component-level-evals)).
+- Which option is best is measured with component-level evals (see [section 15](#15-component-level-evals)).
 
 ---
 
@@ -341,7 +344,7 @@ flowchart TD
 | Invoice (after PDF to text) | 1. Extract biller, address, due date, amount | LLM |
 | | 2. Check and save as new database entry | LLM + database update function |
 
-- If a single step is too complex for one LLM call, decompose it further (see [Improving Components](#14-improving-components)).
+- If a single step is too complex for one LLM call, decompose it further (see [Improving Components](#16-improving-components)).
 
 ---
 
@@ -372,49 +375,7 @@ Design patterns are ways to combine building blocks into more complex workflows.
 | Planning | LLM decides the sequence of actions | Harder to control, more experimental |
 | Multi-agent collaboration | Specialized agents work together | Harder to control, unpredictable |
 
-- Reflection is detailed in section 8; tool use (including code execution and MCP) in section 9.
-
-### Planning
-- Example from the **HuggingGPT** paper: generate an image of a girl reading a book in the same pose as a boy in a given image, then describe the new image by voice.
-
-```mermaid
-flowchart TD
-  A[Boy image] --> B[Pose detection] --> C["Pose-to-image (girl)"] --> D[Image-to-text] --> E[Text-to-speech]
-  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
-  class A input
-  classDef tool fill:#dcf5dc,stroke:#43a047,color:#1f2937
-  class B tool
-  classDef step fill:#dbeafe,stroke:#3b82f6,color:#1f2937
-  class C,D step
-  classDef output fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
-  class E output
-```
-
-- The LLM, not the developer, decides the sequence of API calls.
-- Can give delightful results.
-
-### Multi-agent collaboration
-- Like a manager hiring a team with different roles.
-
-| Example | Agents |
-|---|---|
-| ChatDev (framework by Chen Qian and collaborators): virtual software company doing software development tasks | CEO, programmer, tester, designer, etc. |
-| Marketing brochure | Researcher -> Marketer -> Editor |
-
-```mermaid
-flowchart TD
-  A[Brief] --> B[Researcher: online research] --> C[Marketer: write text] --> D[Editor: polish] --> E[Brochure]
-  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
-  class A input
-  classDef tool fill:#dcf5dc,stroke:#43a047,color:#1f2937
-  class B tool
-  classDef step fill:#dbeafe,stroke:#3b82f6,color:#1f2937
-  class C,D step
-  classDef output fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
-  class E output
-```
-
-- Research shows better outcomes on many complex tasks, e.g. writing biographies and choosing chess moves.
+- Reflection is detailed in section 8, tool use (including code execution and MCP) in section 9, planning in section 10, and multi-agent systems in section 11.
 
 ---
 
@@ -518,7 +479,7 @@ Based on any problems found, write the next draft.
 ### Prompt writing tips
 - State clearly that you want a review/reflection of the first draft.
 - Specify clear criteria you care about; this guides the critique.
-- Read prompts written by others, e.g. inside well-built open-source software (see also [model intuition](#143-building-intuition-about-models)).
+- Read prompts written by others, e.g. inside well-built open-source software (see also [model intuition](#163-building-intuition-about-models)).
 
 ### Chart generation workflow
 **Data:** coffee machine sales (drink such as latte, cappuccino, hot chocolate; time of sale; price) in a CSV file.
@@ -883,7 +844,276 @@ flowchart TD
 
 ---
 
-## 10. Example Project: Research Agent
+## 10. Planning
+
+- Design patterns for **highly autonomous agents**: the sequence of steps is not hard-coded; the agent decides which steps to take.
+- The LLM, not the developer, decides the sequence of actions or tool calls.
+
+### How planning works
+
+1. Give the LLM a set of tools, each with a description.
+2. Ask it to return a **step-by-step plan** for the user's request.
+3. Pass each step's text to an LLM with context (user query, available tools, background, previous step output) to execute it.
+4. Feed the last output back to generate the final answer.
+
+- Real plans are usually more detailed than one-line steps.
+
+```mermaid
+flowchart TD
+  A[User request + tool descriptions] --> B[LLM writes plan]
+  B --> C[LLM executes step 1 with a tool]
+  C --> D[LLM executes step 2 using step 1 output]
+  D --> E[LLM executes step 3 using step 2 output]
+  E --> F[LLM writes final answer]
+  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
+  classDef llm fill:#e8e0ff,stroke:#7e57c2,color:#1f2937
+  classDef output fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
+  class A input
+  class B,C,D,E llm
+  class F output
+```
+
+### Example: sunglasses store customer service
+
+Query: "Do you have any round sunglasses in stock under $100?" (inventory is stored in a database).
+
+| Tools |
+|---|
+| Get item descriptions, check inventory, get item price, check past transactions, process item sale, process item return, and so on |
+
+| Plan step | Tool | Purpose |
+|---|---|---|
+| 1 | Get item descriptions | Find the round sunglasses (two pairs found) |
+| 2 | Check inventory | See which of them are in stock |
+| 3 | Get item price | Keep those under $100 |
+| Final | - | "Yes, we have classic sunglasses" |
+
+- A different request gets a different plan. "Return the gold-frame glasses I bought, not the metal-frame ones": check past purchases, use item descriptions to find the gold-frame pair, then process the return.
+- One agent can cover a much wider range of tasks, with many tools in many orders.
+
+### Example: email assistant
+
+Request: reply to Bob's dinner invitation in New York, confirm attendance, and archive his email.
+Tools: search, move, delete, and send email.
+
+```mermaid
+flowchart TD
+  A[Request] --> B["search email: Bob's email mentioning dinner and New York"]
+  B --> C[send email: confirm attendance]
+  C --> D[move email: Bob's email to archive]
+  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
+  classDef tool fill:#dcf5dc,stroke:#43a047,color:#1f2937
+  class A input
+  class B,C,D tool
+```
+
+### Example: chaining specialized models (HuggingGPT paper)
+
+Task: generate an image of a girl reading a book in the same pose as a boy in a given image, then describe the new image by voice.
+
+```mermaid
+flowchart TD
+  A[Boy image] --> B[Pose detection] --> C["Pose-to-image (girl)"] --> D[Image-to-text] --> E[Text-to-speech]
+  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
+  classDef tool fill:#dcf5dc,stroke:#43a047,color:#1f2937
+  class A input
+  class B,C,D,E tool
+```
+
+- The LLM decides the sequence of API calls; results can be delightful.
+
+### Plan formats
+
+Ask for a structured plan so downstream code can parse the steps and execute them reliably, one at a time. The system prompt lists the tools and describes the format in detail.
+
+| Format | Reliability |
+|---|---|
+| JSON | Good option; clear keys and values; leading LLMs generate it well |
+| XML | Good option; tags clearly mark each step and its number |
+| Markdown | Used by fewer developers; slightly more ambiguous to parse |
+| Plain text | Least reliable |
+
+Illustrative JSON shape (step, description, tool, arguments):
+
+```json
+[
+  {"step": 1, "description": "Find round sunglasses", "tool": "get_item_descriptions", "args": {"query": "round"}},
+  {"step": 2, "description": "Check stock", "tool": "check_inventory", "args": {"items": "results of step 1"}}
+]
+```
+
+### Planning with code execution
+
+- Instead of a JSON plan run step by step, the LLM **writes code** that expresses the whole plan, and you execute it.
+
+**Problem with many small tools** (coffee machine sales spreadsheet):
+
+| Query | With tools such as get column max / mean / min / median, filter rows, sum rows |
+|---|---|
+| What is the most expensive coffee? | Easy (get column max) |
+| Which month had the highest hot chocolate sales? | Possible but convoluted: filter and compute for each of 12 months, then take the max |
+| How many unique transactions last week? | Not possible; needs a new tool (get unique entries) |
+| What were the amounts of the last five transactions? | Needs yet another tool |
+
+- Teams keep adding tools for edge cases: **brittle and inefficient**.
+
+**Better:** prompt "Write code to solve the user's query. Return your answer as Python code delimited with `<execute_python>` tags."
+
+| Query | Plan expressed in pandas code |
+|---|---|
+| Amounts of last five transactions | Load CSV -> parse date column -> sort by date -> select last five -> show price column |
+| Unique transactions last week | Read CSV and parse dates -> define time window -> filter rows -> drop duplicates and count |
+
+- Python and libraries such as pandas offer hundreds or thousands of functions that the LLM has seen a lot of data on, so it can combine them into rich plans.
+- Use it when the task can plausibly be done in code; some applications still need custom tools.
+- Run the code in a **sandbox** (best practice, though many developers don't).
+
+**Research evidence** (diagram adapted from Xingyao Wang et al.), across many models on the tasks examined:
+
+```mermaid
+flowchart TD
+  A["Plan as code (best)"] --> B[Plan as JSON] --> C["Plan as plain text (weakest)"]
+  classDef best fill:#dcf5dc,stroke:#43a047,color:#1f2937
+  classDef mid fill:#fff3c4,stroke:#e0a800,color:#1f2937
+  classDef low fill:#ffe0e0,stroke:#d9534f,color:#1f2937
+  class A best
+  class B mid
+  class C low
+```
+
+### Maturity and trade-offs
+
+| Aspect | Detail |
+|---|---|
+| Works very well | Highly agentic coding: plan components, form a checklist, build (and maybe test) one at a time |
+| Elsewhere | Still experimental, growing, not widespread |
+| Advantage | No hard-coded sequence; much wider range of tasks |
+| Disadvantage | Harder to control; the plan is unknown until runtime |
+
+---
+
+## 11. Multi-Agent Systems
+
+- Several agents collaborate to complete a task.
+- Why, if it is the same LLM on one computer? Like splitting a program into processes or threads on one CPU, it helps the developer decompose work.
+- Mental model: instead of hiring one person, hire a team with 3-4 roles, then build each subtask one at a time.
+- Build an agent by prompting an LLM to play a role and giving it the tools that role needs.
+
+Example researcher prompt:
+
+```text
+You are a research agent, expert at analyzing market trends and competitors.
+Carry out online research on market trends for the sunglasses product
+and summarize what competitors are doing.
+```
+
+### Example teams
+
+| Task | Roles |
+|---|---|
+| Marketing brochure | Researcher, graphic designer, writer |
+| Research article | Researcher, statistician, lead writer, editor |
+| Legal case | Associates, paralegals, investigator |
+| Software development (ChatDev, by Chen Qian and collaborators) | CEO, programmer, tester, designer, and so on |
+
+### Marketing team roles
+
+| Agent | Job | Tools |
+|---|---|---|
+| Researcher | Analyze market trends and competitors | Web search |
+| Graphic designer | Visualizations and artwork | Image generation and manipulation APIs; code execution for charts |
+| Writer | Turn research into report text and marketing copy | None beyond the LLM |
+
+- An editor agent can be added to polish the result.
+
+**Benefits:** focus on one agent at a time; collaborators build different agents in parallel; agents can be reused (a general graphic designer for brochures, social posts, web pages). Research shows better outcomes on many complex tasks, e.g. writing biographies and choosing chess moves.
+
+### Communication patterns
+
+Designing them is complex, like designing an org chart, and is an active research area.
+
+| Pattern | How it works | Use |
+|---|---|---|
+| Linear | Each agent passes output onward | One of the two most common |
+| Hierarchical (one level) | A manager delegates and collects results | One of the two most common |
+| Deeper hierarchy | Agents call their own sub-agents | Less frequent; much more complex |
+| All-to-all | Anyone can message anyone at any time | Experimental; hard to predict |
+
+#### Linear
+
+Summer sunglasses campaign: research report -> visualizations and artwork -> final brochure.
+
+```mermaid
+flowchart TD
+  A[Prompt] --> R[Researcher] --> G[Graphic designer] --> W[Writer] --> O[Brochure]
+  R --> W
+  classDef input fill:#ffe0e0,stroke:#d9534f,color:#1f2937
+  classDef llm fill:#e8e0ff,stroke:#7e57c2,color:#1f2937
+  classDef output fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
+  class A input
+  class R,G,W llm
+  class O output
+```
+
+#### Hierarchical (planning with agents)
+
+- Like planning with tools, but the tools are replaced by **agents**. Prompt: you are a marketing manager with this team of agents; return a step-by-step plan.
+- Plan: researcher reports back -> graphic designer creates images -> writer drafts report -> manager reflects and improves it.
+- The manager is effectively a **fourth agent**. It is simpler for workers to report back to the manager than to pass results to each other.
+
+```mermaid
+flowchart TD
+  M[Marketing manager] <--> R[Researcher]
+  M <--> G[Graphic designer]
+  M <--> W[Writer]
+  classDef manager fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
+  classDef llm fill:#e8e0ff,stroke:#7e57c2,color:#1f2937
+  class M manager
+  class R,G,W llm
+```
+
+#### Deeper hierarchy
+
+```mermaid
+flowchart TD
+  M[Marketing manager] --> R[Researcher]
+  M --> G[Graphic designer]
+  M --> W[Writer]
+  R --> R1[Web researcher]
+  R --> R2[Fact checker]
+  W --> W1[Style writer]
+  W --> W2[Citation checker]
+  classDef manager fill:#ffe5c2,stroke:#ef8a17,color:#1f2937
+  classDef llm fill:#e8e0ff,stroke:#7e57c2,color:#1f2937
+  classDef sub fill:#dbeafe,stroke:#3b82f6,color:#1f2937
+  class M manager
+  class R,G,W llm
+  class R1,R2,W1,W2 sub
+```
+
+#### All-to-all
+
+```mermaid
+flowchart TD
+  M[Marketing manager] <--> R[Researcher]
+  M <--> G[Graphic designer]
+  M <--> W[Writer]
+  R <--> G
+  R <--> W
+  G <--> W
+  classDef llm fill:#e8e0ff,stroke:#7e57c2,color:#1f2937
+  class M,R,G,W llm
+```
+
+- Each agent is told about the other three. A message is added to the receiver's context; the receiver decides when to reply.
+- Stops when all agents declare they are done, or when one (e.g. the writer) judges the result good enough.
+- Suits applications that tolerate some chaos: if the output is poor, just run it again.
+
+- Many software frameworks make multi-agent systems and these patterns easy to build.
+
+---
+
+## 12. Example Project: Research Agent
 
 - Sample input: "How do I build a new rocket company to compete with SpaceX?"
 - Output: comprehensive Markdown report (intro, background, findings, ...), which noted this would be a tough startup to build.
@@ -906,13 +1136,13 @@ flowchart TD
 
 - Andrew Ng has built specialized research agents for complex legal/compliance documents, healthcare and business product research.
 - The ideas transfer to other applications and to custom research agents.
-- Its evals and error analysis are worked through in sections 11-15.
+- Its evals and error analysis are worked through in sections 13-17.
 
 ---
 
-## 11. Evaluation (Evals)
+## 13. Evaluation (Evals)
 
-### 11.1 Why evals, and when to start
+### 13.1 Why evals, and when to start
 - A disciplined eval and error-analysis process is one of the biggest predictors of how well a team builds agentic workflows; teams that execute well drive this process, less efficient teams don't.
 - It is hard to know in advance where a system will work and where it won't, so problems are very hard to anticipate. **Build a quick-and-dirty system first** (safely and responsibly, with no data leaks), examine its outputs, and let the prototype decide what to improve. Weeks of theorizing is less useful.
 - Evals also measure the gain of a change before keeping it (e.g. reflection adds a step and slows the system slightly) and guide prompt tuning.
@@ -934,16 +1164,16 @@ flowchart TD
   class D check
 ```
 
-### 11.2 Eval levels and error analysis
+### 13.2 Eval levels and error analysis
 | Technique | What it examines |
 |---|---|
 | End-to-end eval | Output quality of the entire agent (from the input, e.g. the user prompt, to the final output) |
-| Component-level eval | Output quality of a single step (section 13) |
-| Error analysis | Reading intermediate outputs (**traces**) of every step to find improvement opportunities (section 12) |
+| Component-level eval | Output quality of a single step (section 15) |
+| Error analysis | Reading intermediate outputs (**traces**) of every step to find improvement opportunities (section 14) |
 
 - End-to-end and component-level evals drive different parts of development.
 
-### 11.3 Types of evals: two axes
+### 13.3 Types of evals: two axes
 - Build evals that reflect what you see or worry about going wrong in your application.
 - **Axis 1, how the output is judged:** objective (code) vs subjective (LLM-as-a-judge).
 - **Axis 2, ground truth:** does each example have its own correct answer, or is there one fixed target or rubric for all?
@@ -962,7 +1192,7 @@ flowchart TD
 | **Code (objective)** | Invoice due-date extraction (each invoice has its own date); SQL answers (each question has its own correct answer) | Caption word count (target is 10 for all); competitor mentions (same name list for all) |
 | **LLM-as-a-judge (subjective)** | Gold-standard talking points in research essays (different per topic; many ways to mention them) | Plot or essay graded with a rubric (same rubric for every chart/essay) |
 
-### 11.4 Objective evals (code)
+### 13.4 Objective evals (code)
 
 #### Competitor mentions (no per-example ground truth)
 - Order-inquiry agent says things like "we're much better than our competitor, CompCo" or "Unlike RivalCo, we make returns easy".
@@ -1060,10 +1290,10 @@ flowchart TD
 - **Difference from invoices:** the target (10) is the same for every example, so there is **no per-example ground truth**; invoices needed a custom correct due date per example.
 - These evals also apply to much more complex generation workflows.
 
-### 11.5 Subjective evals (LLM-as-a-judge)
+### 13.5 Subjective evals (LLM-as-a-judge)
 
 #### Research agent: gold-standard talking points (per-example ground truth)
-Uses the research agent from [section 10](#10-example-project-research-agent).
+Uses the research agent from [section 12](#12-example-project-research-agent).
 
 | Prompt | Observation |
 |---|---|
@@ -1134,7 +1364,7 @@ flowchart TD
 
 - The same eval approaches apply to other agentic workflows.
 
-### 11.6 Tips for designing evals
+### 13.6 Tips for designing evals
 | Tip | Detail |
 |---|---|
 | **Quick and dirty is fine to start** | Many teams are almost paralyzed, thinking evals are a massive multi-week effort, and start later than ideal |
@@ -1148,14 +1378,14 @@ flowchart TD
 
 ---
 
-## 12. Error Analysis and Prioritizing Next Steps
+## 14. Error Analysis and Prioritizing Next Steps
 
-### 12.1 Why it matters
+### 14.1 Why it matters
 - Agentic workflows have many components; working on some is far more fruitful than on others.
 - Skill at choosing where to focus makes a huge difference in improvement speed; **disciplined error analysis** is one of the biggest predictors of a team's efficiency.
 - Going by **gut** can lead to months of work with little overall progress. In a complex system it is too easy to pick something and work on it for weeks without improving overall performance.
 
-### 12.2 Research agent: possible culprits for "missing key points"
+### 14.2 Research agent: possible culprits for "missing key points"
 ```mermaid
 flowchart TD
   A[Query] --> B["(1) LLM: search terms"] --> C["(2) Web search engine"] --> D["(3) LLM: pick best sources"] --> E["(4) Web fetch"] --> F["(5) LLM: write essay"]
@@ -1175,7 +1405,7 @@ flowchart TD
 | 4 | Web fetch | Assumed to have fewer problems (if pages are fetched accurately) |
 | 5 | LLM writing the essay | Ignores some points in the fetched documents |
 
-### 12.3 Reading traces
+### 14.3 Reading traces
 - **Trace** = the set of outputs of all intermediate steps in one run.
 - **Span** = the output of a single step (term from computer observability literature). The course mostly says "trace"; both appear online.
 - Examine traces to find which component performs **significantly worse than a human expert** would; that is where room for improvement lies.
@@ -1188,7 +1418,7 @@ flowchart TD
 | Search results (URLs) | Includes e.g. "elementary school student claims to crack 30-year-old black hole mystery" from *Astro Kid News*, not rigorous or peer-reviewed | **Too many blog/popular-press articles, too few scientific articles** |
 | Best five sources | Astro Kid News, SpaceBot 2000, SpaceFun News, ... | Poor, but see the blame rule below |
 
-### 12.4 Making it systematic
+### 14.4 Making it systematic
 - **Focus only on failures:** set aside fully satisfactory outputs; collect examples where the final output is unsatisfactory (hence "error analysis").
 - Build a **spreadsheet** to count errors per component.
 - **Definition of error:** a step outputs something significantly worse than a human expert would produce **given the same input to that component**.
@@ -1207,7 +1437,7 @@ flowchart TD
 - If terms are fine but results aren't, look carefully at the web search engine and any parameters that could return more relevant, higher-quality results.
 - Conclusion here: **fix search results first**, not the other components.
 
-### 12.5 More examples (practice builds intuition)
+### 14.5 More examples (practice builds intuition)
 
 #### Invoice processing (due-date errors)
 Workflow from [section 4](#4-applications-and-difficulty): PDF-to-text -> LLM extracts the 4 fields -> database.
@@ -1244,7 +1474,7 @@ Workflow from [section 4](#4-applications-and-difficulty): LLM extracts order in
 - **Priority:** (1) improve query writing, (2) improve prompting for the final email.
 - Useful even though the system gets many things right: it shows where to focus among the *remaining* errors.
 
-### 12.6 Prioritization and habits
+### 14.6 Prioritization and habits
 - Develop a habit of **looking at traces** after building a workflow, to see what each step does and whether it performs better or worse.
 - Systematic error analysis (a spreadsheet) counts which component performs poorly most often.
 
@@ -1257,13 +1487,13 @@ Workflow from [section 4](#4-applications-and-difficulty): LLM extracts order in
 
 ---
 
-## 13. Component-Level Evals
+## 15. Component-Level Evals
 
-### 13.1 Why not only end-to-end evals?
+### 15.1 Why not only end-to-end evals?
 - Rerunning the **whole workflow** each time (e.g. after swapping the web search engine) is **expensive**.
 - The complex workflow's **noise and randomness from other components** can hide small improvements in web search quality.
 
-### 13.2 Example: web search component
+### 15.2 Example: web search component
 - Create a list of **gold-standard web resources**: for a handful of queries an expert lists the most authoritative pages that should be found (any of them is good).
 - Write code to measure how much the search output overlaps with the gold resources, using standard information-retrieval metrics such as the **F1 score** (details not essential).
 - Tune web-search **hyperparameters** quickly:
@@ -1272,7 +1502,7 @@ Workflow from [section 4](#4-applications-and-difficulty): LLM extracts order in
   - vary the date range searched
 - **Before finishing:** run an end-to-end eval to confirm the overall system improved.
 
-### 13.3 Benefits
+### 15.3 Benefits
 | Benefit | Detail |
 |---|---|
 | Clearer signal | Shows whether the component you are working on is improving, free of end-to-end noise |
@@ -1284,11 +1514,11 @@ Workflow from [section 4](#4-applications-and-difficulty): LLM extracts order in
 
 ---
 
-## 14. Improving Components
+## 16. Improving Components
 
 Different components need different tools; these are the general patterns.
 
-### 14.1 Non-LLM components
+### 16.1 Non-LLM components
 Examples: web search engine, text retrieval (in RAG), code execution, separately trained ML models (speech recognition, detecting people in pictures).
 
 | Component | Tunable parameters / hyperparameters |
@@ -1300,7 +1530,7 @@ Examples: web search engine, text retrieval (in RAG), code execution, separately
 - You can also **replace the component** (e.g. swap RAG search engines or providers to see if another works better).
 - Techniques are diverse and depend on what the component does. The hyperparameter details aren't essential.
 
-### 14.2 LLM-based components
+### 16.2 LLM-based components
 | Option | Details |
 |---|---|
 | **Improve prompts** | Add more explicit instructions; **few-shot prompting** = add one or more concrete input -> desired-output examples (see prompting terms in [section 1](#prompting-terms)) |
@@ -1308,7 +1538,7 @@ Examples: web search engine, text retrieval (in RAG), code execution, separately
 | **Decompose the task** | Split a too-complex step into smaller steps, e.g. a **generation step then a [reflection](#8-reflection) step**; if one step has very complex instructions, a single LLM may struggle, so break it into 2-3 LLM calls |
 | **Fine-tune a model** | Last resort: much more complex and costly in developer time; can beat prompting alone if you have data; used when other options are exhausted and you need to push from, say, 90-95% to the last few points; typically only on **more mature applications** |
 
-### 14.3 Building intuition about models
+### 16.3 Building intuition about models
 - Good intuition about how capable different LLMs are makes you more efficient at **writing prompts** and **choosing models**.
 - **Example task: PII redaction.** Remove personally identifiable information from customer-call summaries (e.g. *"July 14th, 2023, Jessica Alvarez, with a social security number and address, submitted a support ticket..."*) so data can feed downstream statistical analysis. Prompt: identify all PII in the text, then return the redacted text.
 
@@ -1333,15 +1563,15 @@ Examples: web search engine, text retrieval (in RAG), code execution, separately
 
 ---
 
-## 15. Latency and Cost Optimization
+## 17. Latency and Cost Optimization
 
-### 15.1 Priorities
+### 17.1 Priorities
 - Advice: **get high-quality output first; optimize cost and latency later**, because quality is usually the hardest part.
 - Cost and latency still matter: once the system works and is in production, running faster and cheaper has value.
 - Anecdote: Ng's team shipped a workflow, got so many users that **cost became a problem**, and scrambled to bring it down, "a good problem to have."
 - Personal ranking: **output quality** first, **latency** a bit lower, **cost** lowest on the list (not ignored).
 
-### 15.2 Latency: benchmark each step
+### 17.2 Latency: benchmark each step
 Example timing for the research agent:
 
 | Step | Average time |
@@ -1357,28 +1587,28 @@ The timeline shows which components have the most room to get faster. Ideas:
 - Try a **smaller, slightly less intelligent model** for slow LLM steps (e.g. the 7 s and 18 s steps) if it still works well enough.
 - Try a **faster LLM provider**: some have specialized hardware that serves certain LLMs much faster; compare which returns tokens fastest.
 
-### 15.3 Cost: benchmark each step
+### 17.3 Cost: benchmark each step
 - LLM providers charge **per token** (input and output length).
 - Many API providers charge **per API call**.
 - Other computational steps vary depending on how you pay for server capacity.
 - Example per-step costs: LLM tokens about **0.004 cents**; each web search API call about **1.6 cents**; other steps (more tokens, API call, PDF-to-text, final-essay tokens) each have their own cost.
 - Use the numbers to find cheaper components or cheaper LLMs and see where the biggest savings are.
 
-### 15.4 Takeaway
+### 17.4 Takeaway
 - Benchmarking is clarifying and can show that some components **aren't worth worrying about** because they contribute little to cost or latency.
 - When cost or latency becomes an issue, **measure each step** to decide what to optimize.
 
 ---
 
-## 16. Development Process Summary
+## 18. Development Process Summary
 
-### 16.1 Two major activities
+### 18.1 Two major activities
 | Activity | Description |
 |---|---|
 | **Building** | Writing software and code to improve the system |
 | **Analysis** | Deciding where to focus build effort next (sometimes doesn't feel like progress, but is equally important), including error analysis |
 
-### 16.2 Typical maturity progression
+### 18.2 Typical maturity progression
 | Stage | What you do |
 |---|---|
 | 1. Early | Quickly build an end-to-end (even quick-and-dirty) system; examine final outputs and read traces for a gut sense of which components to improve; tune components or the end-to-end system |
@@ -1397,17 +1627,25 @@ flowchart TD
 - The process is **not linear**: you bounce back and forth between tuning end to end, analysis, improving a component, and tuning component evals.
 - **Common mistake of less experienced teams:** too much time building, too little on error analysis and evals. More analysis helps focus build time.
 
-### 16.3 Tools
+### 18.3 Tools
 - Many tools help with **monitoring traces, logging runtime, and computing costs**; they can be helpful and work well (several DeepLearning.AI short-course partners offer them).
 - Most agentic workflows are quite custom, so Ng also builds **custom evals** fitted to the application and the issues seen.
 
-### 16.4 Closing
+### 18.4 Closing
 - Implementing even a fraction of these ideas puts you well ahead of the vast majority of developers.
-- Next topic: more advanced design patterns for building highly autonomous agents.
 
 ---
 
-## 17. Environment Setup
+## 19. Conclusion
+
+- Covered: applications newly possible with agentic AI; reflection; tool use (including code execution); evals and error analysis with a disciplined build-and-analyze process; planning and multi-agent systems (more powerful, sometimes harder to control and predict).
+- Ng considers the evals and error analysis material among the most useful for continued building.
+- Job interviews often assess these skills, which can open professional opportunities.
+- Use the skills responsibly and build.
+
+---
+
+## 20. Environment Setup
 
 ### Steps
 1. Download the lab: open the lesson with the code, then in the embedded Jupyter Notebook choose **File > Open**.
@@ -1465,7 +1703,7 @@ Wikipedia
 
 ---
 
-## 18. Resources
+## 21. Resources
 
 ### Hands-on practice
 - Research Agent app (about 1 h).
@@ -1474,6 +1712,8 @@ Wikipedia
 - Turning functions into tools lab.
 - Email Assistant Workflow lab.
 - Adding a component-level eval to the research workflow lab.
+- Customer Service Agent lab.
+- Market Research Team lab.
 
 ### DeepLearning.AI community forum
 | Purpose | Details |
