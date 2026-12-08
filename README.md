@@ -6,21 +6,24 @@ Notes and hands-on labs on building agentic AI workflows.
 
 | Section | Description |
 |---|---|
-| [Notes](notes.md) | Concepts, design patterns, evals, and diagrams |
+| [Notes](notes.md) | Concepts, design patterns, tool use, evals, and optimization |
 | [Labs](labs/) | Practical notebooks |
 
 ## Labs
 
-| # | Lab | Pattern | Description |
-|---|---|---|---|
-| 01 | [Reflective Essay Writer](labs/01-reflective-essay-writer/) | Reflection | Draft, critique, and revise an essay using LLMs |
+| Lab | Pattern | Description |
+|---|---|---|
+| [Reflective Essay Writer](labs/reflective-essay-writer/) | Reflection | Draft, critique, and revise an essay using LLMs |
+| [Tool Use Research Agent](labs/tool-use-research-agent/) | Tool use | A research agent where the LLM calls tools to gather information |
 
 ## Topics
 
 - Agentic workflows and degrees of autonomy
 - Task decomposition
 - Design patterns: reflection, tool use, planning, multi-agent collaboration
-- Evals and error analysis
+- Code execution and Model Context Protocol (MCP)
+- Evals, error analysis, and component-level evals
+- Latency and cost optimization
 
 ## Structure
 
@@ -29,7 +32,8 @@ agentic-ai-playbook/
 ├── README.md
 ├── notes.md
 └── labs/
-    └── 01-reflective-essay-writer/
+    ├── reflective-essay-writer/
+    └── tool-use-research-agent/
 ```
 
 ## Getting Started
