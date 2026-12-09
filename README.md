@@ -50,3 +50,7 @@ Each lab has its own README with setup steps. Python 3.10+ is required.
 ## Credits
 
 Based on the [DeepLearning.AI](https://www.deeplearning.ai/) Agentic AI course by Andrew Ng.
+
+## Certificate
+
+[View my Agentic AI course certificate](https://coursera.org/share/f0b61265bed00ddb7d18df08ab5cb374)
