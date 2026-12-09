@@ -31,3 +31,7 @@ jupyter notebook multi_agent_research_team.ipynb
 Saved outputs are unedited model output. Verify citations before using them.
 
 Based on the Agentic AI course by DeepLearning.AI.
+
+## Certificate
+
+[View my Agentic AI course certificate](https://coursera.org/share/f0b61265bed00ddb7d18df08ab5cb374)
