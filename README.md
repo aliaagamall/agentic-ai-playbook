@@ -15,6 +15,7 @@ Notes and hands-on labs on building agentic AI workflows.
 |---|---|---|
 | [Reflective Essay Writer](labs/reflective-essay-writer/) | Reflection | Draft, critique, and revise an essay using LLMs |
 | [Tool Use Research Agent](labs/tool-use-research-agent/) | Tool use | A research agent where the LLM calls tools to gather information |
+| [Multi-Agent Research Team](labs/multi-agent-research-team/) | Planning, multi-agent | Agents plan, research, write, and edit a report |
 
 ## Topics
 
@@ -33,7 +34,8 @@ agentic-ai-playbook/
 ├── notes.md
 └── labs/
     ├── reflective-essay-writer/
-    └── tool-use-research-agent/
+    ├── tool-use-research-agent/
+    └── multi-agent-research-team/
 ```
 
 ## Getting Started
